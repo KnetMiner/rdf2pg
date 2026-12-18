@@ -3,6 +3,7 @@ package uk.ac.rothamsted.kg.rdf2pg.pgmaker.support.rdf;
 import static info.marcobrandizi.rdfutils.jena.JenaGraphUtils.JENAUTILS;
 
 import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -54,7 +55,11 @@ public class RdfDataManager extends TDBEndPointHelper
 	
 	private GeneralConfig generalConfig = new GeneralConfig ();
 	
+	/// Caches some of the log, to avoid repetitions
+	/// TODO: due to this, the hereby bean might need a different scope.
+	private Set<String> logMessages = ConcurrentHashMap.newKeySet ();
 	
+
 	public RdfDataManager () {
 	}
 
@@ -233,6 +238,14 @@ public class RdfDataManager extends TDBEndPointHelper
 
 				// We can't truncate, this values signal it has to be discarded
 				newProps.put ( pname, Set.of() );
+				var msg = String.format ( 
+					"Property %s has at least 1 value that can't be truncated, " +
+					"it will be discarded (message repeated once only)", 
+					pname
+				);
+				// add() returns false if it's already there, and it's atomic with concurrent sets
+				if ( logMessages.add ( msg ) ) log.warn ( msg );
+
 				continue;
 			}
 			

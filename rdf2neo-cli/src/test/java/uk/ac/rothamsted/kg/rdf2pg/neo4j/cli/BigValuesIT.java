@@ -200,6 +200,52 @@ public class BigValuesIT
 	}
 	
 	/**
+	 * As per {@link GeneralConfig.BigValueMode#TRUNCATE_OR_IGNORE}, a multi-value property that can't be truncated
+	 * is discarded.
+	 *
+	 * In the test data, <code>ex:unCuttableNotes</code> has 5 values, so with maxStringLength = 50, each value
+	 * should be cut to 50/5 = 10 chars, minus the truncation trailer, which yields a negative length.
+	 */
+	@Test
+	public void testUncuttableValuesIgnored ()
+	{
+		try (
+			var maker = MultiConfigPGMaker.getSpringInstance (
+				"target/test-classes/big-values/config.xml", MultiConfigNeo4jLoader.class
+			)
+		)
+		{
+			var cfg = maker.getSpringContext ().getBean ( RdfDataManager.class ).getGeneralConfig ();
+			assertEquals ( "Test precondition failed, wrong big value mode!",
+				GeneralConfig.BigValueMode.TRUNCATE_OR_IGNORE, cfg.getBigValueMode ()
+			);
+		}
+
+		var neoDriver = neoContainer.getNeoDriver ();
+		NeoTestUtils.initNeo ( neoDriver );
+
+		Rdf2PGCli.main (
+			"--config", "target/test-classes/big-values/config.xml",
+			"--tdb", "target/rdf2neo-big-values-tdb",
+			"target/test-classes/big-values/big-values.ttl"
+		);
+
+		try ( var session = neoDriver.session (); )
+		{
+			var cursor = session.run (
+				"MATCH (p:Person) RETURN p.unCuttableNotes AS ucNotes, p.notes AS notes"
+			);
+			assertTrue ( "No Person node found!", cursor.hasNext () );
+			var rec = cursor.next ();
+
+			assertTrue ( "unCuttableNotes wasn't discarded!", rec.get ( "ucNotes" ).isNull () );
+			// Discarding one property shouldn't affect the others
+			assertFalse ( "notes property is missing!", rec.get ( "notes" ).isNull () );
+		}
+	}
+
+
+	/**
 	 * Too big lists/sets yields errors when not {@link GeneralConfig.BigValueMode#IGNORE}.
 	 * 
 	 * TODO: actually the IllegalArgumentException it throws is intercepted and neutralised.
