@@ -76,9 +76,9 @@ function update_download_page
 printf "== Installing ci-build scripts and then running the build\n"
 
 # DO USE a version tag in place of main, DO MAKE your builds stable and predictable
-ci_build_url_base="https://raw.githubusercontent.com/KnetMiner/knetminer-ci/refs/tags/1.0"
-# TODO: debugging, comment out!
-ci_build_url_base="https://raw.githubusercontent.com/KnetMiner/knetminer-ci/heads/main"
+ci_build_url_base="https://raw.githubusercontent.com/KnetMiner/knetminer-ci/refs/tags/1.3"
+# For debugging only!
+# ci_build_url_base="https://raw.githubusercontent.com/KnetMiner/knetminer-ci/heads/main"
 script_url="$ci_build_url_base/ci-build-v2/install.sh"
 . <(curl --fail-with-body -o - "$script_url") "$ci_build_url_base" java-maven
 
