@@ -1,8 +1,11 @@
 # Revision History
 
-* *This file has been last revised on 2026-09-15*. **Please, keep this note updated**.
+* *This file has been last revised on 2026-12-18*. **Please, keep this note updated**.
 
-## 7.0.2-SNAPSHOT
+## 7.1.1-SNAPSHOT
+
+
+## 7.1
 * Upgraded to Java 25. **Doesn't work with previous versions anymore**
 * `GeneralConfig`, introduced, to manage app-level config properties.
 * 'Big values mode' added to the general configuration.
@@ -12,6 +15,7 @@
 * Test fixture: migration from `com.github.harti2006:neo4j-server-maven-plugin` to TestContainers.
 * Various dependency upgrades.
 * `org.eclipse.m2e:lifecycle-mapping` added, to fix Eclipse errors/false positives.
+* CI migrated to [ci-build-v2](https://github.com/KnetMiner/knetminer-ci)
 
 
 ## 7.0.1
