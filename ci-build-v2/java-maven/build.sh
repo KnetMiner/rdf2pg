@@ -59,7 +59,10 @@ function update_download_page
   | make_download_page "rdf2graphmlRel" "$url_base" "uk.ac.rothamsted.kg" "rdf2graphml-cli" "zip" "true" \
   > Downloads.md
 
-	GIT_CONFIG_GLOBAL=/dev/null git diff --exit-code && return 
+	if GIT_CONFIG_GLOBAL=/dev/null git diff --exit-code; then
+		cd "$PROJECT_HOME"
+		return
+	fi
 
   if [[ "$CI_IS_ACT_TOOL" == 'true' ]]; then
   	# Cause act messes up with git credentials
