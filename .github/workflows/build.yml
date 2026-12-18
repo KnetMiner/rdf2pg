@@ -48,21 +48,18 @@ jobs:
 
     steps:
     - name: Code checkout
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
       
     - name: Set up JDK
-      uses: actions/setup-java@v5
+      uses: actions/setup-java@v6
       with:
         distribution: 'temurin'
         java-version: 25
         settings-path: ${{ github.workspace }} # location for the settings.xml file
-  
-    - name: Cache Maven packages
-      uses: actions/cache@v5
-      with:
-        path: ~/.m2
-        key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
-        restore-keys: ${{ runner.os }}-m2
+        # Caches ~/.m2/repository, keyed on the pom.xml files
+        # TODO: to be moved to knetminer-ci, it saves from having the separate 
+        # cache action
+        cache: maven
 
     # See the knetminer-ci documentation for details
     - name: Forward secrets to env vars
