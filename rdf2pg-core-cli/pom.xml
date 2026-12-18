@@ -4,7 +4,7 @@
 	<parent>
     <artifactId>rdf2pg-pom</artifactId>
     <groupId>uk.ac.rothamsted.kg</groupId>
-    <version>7.0.2-SNAPSHOT</version>
+    <version>7.1</version>
   </parent>
   
 	<artifactId>rdf2pg-core-cli</artifactId>
