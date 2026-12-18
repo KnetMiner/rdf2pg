@@ -35,7 +35,7 @@ function update_download_page
 	# git config --show-origin --show-scope --get-regexp 'credential|url\.' || true	
 
 	printf "== Cloning the wiki\n"	
-	cd /tmp
+	pushd /tmp
 	rm -Rf rdf2pg.wiki
 	# Disable credentials, to avoid problems with the act tool
 	GIT_CONFIG_GLOBAL=/dev/null git clone https://github.com/KnetMiner/rdf2pg.wiki.git
@@ -70,6 +70,7 @@ function update_download_page
 	printf "== Committing wiki changes\n"
   git commit -a -m "docs(upgrade): update downloads page [CI automation]"
   git push --set-upstream origin master # credentials are already set at this point
+	pushd
 }
 
 
