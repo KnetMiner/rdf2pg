@@ -10,6 +10,8 @@ import org.neo4j.driver.Driver;
 import org.neo4j.driver.ExecutableQuery;
 import org.neo4j.driver.Session;
 import org.neo4j.driver.SessionConfig;
+import org.neo4j.driver.encryption.BasePropertyEncryption;
+import org.neo4j.driver.encryption.PropertyEncryption;
 
 /**
  * 
@@ -199,6 +201,17 @@ public class XNeo4jDriver implements Driver
 	public CompletionStage<Boolean> supportsMultiDbAsync ()
 	{
 		return driver.supportsMultiDbAsync ();
+	}
+
+	@Override
+	public PropertyEncryption propertyEncryption() {
+  	return driver.propertyEncryption();
+  }
+
+	@Override
+	public <T extends BasePropertyEncryption> T propertyEncryption ( Class<T> propertyEncryptionClass )
+	{
+		return driver.propertyEncryption ( propertyEncryptionClass );
 	}
 
 }
