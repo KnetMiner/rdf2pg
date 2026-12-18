@@ -205,10 +205,10 @@ public class RdfDataManager extends TDBEndPointHelper
 					pname, pgEntity.getIri (), pvalues.size (), maxSetSize
 			);
 			
+			@SuppressWarnings ( "null" )
 			int totalStrLen = pvalues.stream ()
 				.filter ( v -> v instanceof String )
 				.map ( s -> ((String) s).length () )
-				.filter ( l -> l > maxStrLen )
 				.mapToInt ( Integer::intValue )
 				.sum ();
 				
@@ -223,11 +223,18 @@ public class RdfDataManager extends TDBEndPointHelper
 			// Truncate or Truncate+Ignore
 			int truncSize = maxStrLen / pvalues.size () - truncTrailer.length ();
 			
-			if ( truncSize < 1 && !bigValueMode.equals ( GeneralConfig.BigValueMode.TRUNCATE_OR_IGNORE ) )
-				ExceptionUtils.throwEx ( IllegalArgumentException.class,
-					"Property %s from <%s> is above the set limit of %d characters, and cannot be truncated",
-					pname, pgEntity.getIri (), maxStrLen
-			);
+			if ( truncSize < 1 ) 
+			{
+				if ( !bigValueMode.equals ( GeneralConfig.BigValueMode.TRUNCATE_OR_IGNORE ) )
+					ExceptionUtils.throwEx ( IllegalArgumentException.class,
+						"Property %s from <%s> is above the set limit of %d characters, and cannot be truncated",
+						pname, pgEntity.getIri (), maxStrLen
+				);
+
+				// We can't truncate, this values signal it has to be discarded
+				newProps.put ( pname, Set.of() );
+				continue;
+			}
 			
 			var newPValues = pvalues.stream ()
 			.map ( v -> {
@@ -245,7 +252,13 @@ public class RdfDataManager extends TDBEndPointHelper
 		
 		// newProps has only those that need replacement
 		for ( String pname: newProps.keySet () )
-			pgprops.put ( pname, newProps.get ( pname ) );
+		{
+			Set<?> newVal = newProps.get ( pname );
+			if ( newVal.isEmpty() )
+				pgprops.remove ( pname ); 
+			else
+				pgprops.put ( pname, newProps.get ( pname ) );
+		}
 	} // fixPGPropSize()
 	
 	/**

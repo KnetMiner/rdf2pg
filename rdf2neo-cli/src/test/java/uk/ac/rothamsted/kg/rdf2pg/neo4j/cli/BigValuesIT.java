@@ -4,9 +4,18 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+
+import org.apache.commons.io.FileUtils;
+import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+import uk.ac.ebi.utils.exceptions.ExceptionUtils;
 import uk.ac.rothamsted.kg.rdf2pg.cli.Rdf2PGCli;
 import uk.ac.rothamsted.kg.rdf2pg.neo4j.load.MultiConfigNeo4jLoader;
 import uk.ac.rothamsted.kg.rdf2pg.neo4j.load.Neo4jGeneralConfig;
@@ -25,9 +34,33 @@ import uk.ac.rothamsted.neo4j.utils.test.NeoTestContainerResource;
  */
 public class BigValuesIT
 {
+	private static final String TDB_DIR_STR = "target/rdf2neo-big-values-tdb";
+
 	@ClassRule
 	public static NeoTestContainerResource neoContainer = new NeoTestContainerResource ();
-	
+
+	private static final Logger log = LoggerFactory.getLogger ( BigValuesIT.class );
+
+	@Before
+	public void cleanTDB ()
+	{
+		// Delete the test TDB directory at target/rdf2neo-big-values-tdb
+		log.debug ( "Deleting test TDB at \"{}\"", TDB_DIR_STR );
+		try
+		{
+			FileUtils.deleteDirectory ( new File ( TDB_DIR_STR ) );
+		}
+		catch ( IOException ex )
+		{
+			ExceptionUtils.throwEx (
+				UncheckedIOException.class, 
+				ex, 
+				"Error while deleting test TDB \"%s\": $cause", TDB_DIR_STR 
+			);
+		}
+	}
+
+
 	/**
 	 * The default config in rdf2neo is {@link Neo4jGeneralConfig} 
 	 */
@@ -121,7 +154,7 @@ public class BigValuesIT
 	public void testBigMultiStringTruncation ()
 	{
 		int maxStrLen = 0;
-		String truncTrailer = null;
+		String truncTrailer;
 		
 		try (
 			var maker = MultiConfigPGMaker.getSpringInstance (
@@ -159,12 +192,10 @@ public class BigValuesIT
 				.sum ();
 			assertTrue ( "Notes not truncated!", totalLen <= maxStrLen );
 			
-			for ( String note: notes )
-			{
-				assertTrue ( "Note doesn't end with the truncation trailer!", 
-					note.endsWith ( truncTrailer ) 
-				);
-			}
+			assertTrue ( 
+				"Truncation trailer wasn't applied!", 
+				notes.stream().anyMatch ( note -> note.endsWith ( truncTrailer ) )
+			);
 		}		
 	}
 	

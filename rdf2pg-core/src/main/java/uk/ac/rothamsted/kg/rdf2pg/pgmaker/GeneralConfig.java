@@ -66,12 +66,15 @@ public class GeneralConfig
 		this.bigValueMode = bigValueMode;
 	}
 
-	/**
-	 * The max length for a single sting value, or for the sum of values of a multi-value string property
-	 * (in rdf2pg, they're always sets). If a value is bigger than this, the behaviour depends on 
-	 * {@link #getBigValueMode()}.
-	 * 
-	 */
+	 /// The max length for a single sting value, or for the sum of values of a multi-value string property
+	 /// (in rdf2pg, they're always sets). If a value is bigger than this, the behaviour depends on 
+	 /// {@link #getBigValueMode()}.
+	 /// 
+   /// <b>Note</b>: Stay well within 8k characters in Neo4j, since this computes the limits for indexes 
+	 /// in 8k bytes, not characters. With the defult 7k, you've plenty of room to use English + 
+	 /// a quota of special multi-byte characters (eg, math symbols), which usually takes 2-3 bytes
+	 /// instead od just 1 and the plain old ASCII.
+	 /// 
 	public int getMaxStringLength ()
 	{
 		return maxStringLength;

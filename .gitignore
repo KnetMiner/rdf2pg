@@ -9,3 +9,4 @@ target/
 /ci-build/install.sh
 /ci-build/maven-settings.xml
 .claude/
+.vscode/
