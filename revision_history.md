@@ -3,6 +3,7 @@
 * *This file has been last revised on 2026-12-18*. **Please, keep this note updated**.
 
 ## 7.1.1-SNAPSHOT
+* Current dev version
 
 
 ## 7.1
